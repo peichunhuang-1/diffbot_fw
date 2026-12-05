@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>diffbot_fw</name>
+  <version>0.0.1</version>
+  <description>diffbot_fw: blocks and graphs for fw</description>
+  <!-- fw pack refuses this file while the maintainer or the license say TODO: they go into the .deb -->
+  <maintainer email="you@example.com">TODO</maintainer>
+  <license>TODO</license>
+
+  <!-- fw itself comes from /opt/fw (fw 0.1.0), sourced before building: it is not a dependency rosdep installs.
+       fw scaffold adds a depend below for each installed fw package whose types or blocks this project uses. -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

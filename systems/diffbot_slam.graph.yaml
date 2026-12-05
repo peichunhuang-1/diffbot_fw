@@ -1,0 +1,80 @@
+# The robot going to a goal on ORB-SLAM3's pose: graphs/diffbot.graph.yaml, with the controller's feedback taken from
+# the SLAM sub-graph of orb_slam3_fw (pkg://, from the installed package) instead of the wheel odometry. The world's
+# stereo pair and IMU feed it; orb_slam3_fw's stereo_rig makes its calibration from the cameras' camera_info and
+# config/stereo_rig.yaml; the SLAM's own parameters are this project's config/orb_*.yaml. Needs orb_slam3_fw
+# installed (its .deb, or its install/ sourced) and a world with cameras
+# that see texture (Isaac Sim: the test world's images are a synthetic pattern ORB cannot track).
+# It is in systems/, not graphs/: a graph of graphs/ is installed with this package and its launch file is made when
+# the package builds, which would make orb_slam3_fw a dependency of building diffbot_fw. A system that composes
+# several projects' packages is run from here, where they are all installed.
+#   fw launch systems/diffbot_slam.graph.yaml --target sim
+#   ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped "{header: {frame_id: odom}, pose: {position: {x: 1.0}}}"
+# The goal is in ORB-SLAM3's odom frame: where the robot started, as the wheel odometry's is. The wheel odometry
+# still goes to /odom; its odom -> base_link is not on /tf here, so that the two do not fight over the frame.
+version: 1
+ros_distro: humble
+robots:
+  diffbot: { kind: diffbot, path: ../robots/diffbot }
+sim: { mode: lockstep }
+boxes:
+  drive:
+    workers: 1   # the wheel loop has its own thread; one worker keeps a lockstep run repeatable
+    tap_record: true
+    blocks:
+      motors:     { device: Motors, sim: { encoders: encoders, torque: motors } }
+      estimator:  { algorithm: SpeedEstimator }
+      pid:        { algorithm: WheelPid }
+      kinematics: { algorithm: kinematics }
+      odom:       { algorithm: WheelOdom }
+      estop:      { ros: estop_in, topics: { stop: /estop } }
+  slam:
+    workers: 6   # the extractors, tracking and local mapping run at once
+    tap_record: true
+    blocks:
+      # the robot's stereo pair and IMU; in the world, the world's (on the bench they have nothing to send)
+      cameras: { driver: stereo_camera, sim: { left: cam_left, right: cam_right, left_info: cam_left/camera_info,
+                                               right_info: cam_right/camera_info } }
+      imu:     { driver: imu, sim: { imu: imu } }
+      rig:     { algorithm: StereoRig }
+      slam:    { subgraph: pkg://orb_slam3_fw/stereo_inertial_slam.subgraph.yaml }
+  control:
+    workers: 1
+    tap_record: true
+    blocks:
+      controller: { subgraph: subgraphs/controller.subgraph.yaml }   # named relative to graphs/
+      goal:       { ros: goal_in, topics: { goal: { topic: /goal_pose, stamp: header_or_receive } } }
+  io:
+    workers: 1
+    priority: { nice: 10 }
+    blocks:
+      ros: { ros: odom_out, topics: { odom: /odom } }
+edges:
+  - config://bench.yaml      -> motors.params
+  - config://estimator.yaml  -> estimator.params
+  - config://wheel_pid.yaml  -> pid.gains
+  - config://odom.yaml       -> odom.params
+  - config://stereo_rig.yaml -> rig.params
+  - robot://diffbot/hardware -> [motors.hw, pid.hw, kinematics.hw, odom.hw]
+  - motors.encoders    -> [estimator.angles, odom.angles]
+  - estimator.speeds   -> pid.speeds
+  - pid.torque         -> motors.torque
+  - kinematics.setpoint -> pid.setpoint
+  - estop.stop         -> pid.estop
+  # ORB-SLAM3: the world's sensors in, the body's pose out
+  - cameras.left       -> slam.left
+  - cameras.right      -> slam.right
+  - imu.imu            -> slam.imu
+  - cameras.left_info  -> rig.left_info
+  - cameras.right_info -> rig.right_info
+  - rig.calib          -> slam.calib
+  # the controller, on the SLAM's pose
+  - slam.pose          -> controller.pose
+  - goal.goal          -> controller.goal
+  - controller.cmd     -> kinematics.cmd
+  - odom.odom          -> ros.odom
+taps:
+  - { output: slam.pose, record: true }
+  - { output: odom.pose, record: true }
+  - { output: controller.cmd, record: true }
+groups:
+  wheel_loop: { period: 2ms, blocks: [motors, estimator, pid], rt_priority: 80 }

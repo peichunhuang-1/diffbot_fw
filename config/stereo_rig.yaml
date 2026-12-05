@@ -1,0 +1,16 @@
+# The diffbot's stereo pair and IMU for ORB-SLAM3 (orb_slam3_fw's stereo_rig block): where each sits on base_link
+# (robots/diffbot/urdf/diffbot.urdf), and the IMU's noise. Camera frames look along z (x right, y down): from
+# base_link (x forward, z up) that is roll -90, yaw -90.
+body_frame: base_link
+imu_frame: imu_link
+left_x: 0.18
+left_y: 0.055
+left_z: 0.15
+left_roll: -90.0
+left_yaw: -90.0
+right_x: 0.18
+right_y: -0.055
+right_z: 0.15
+right_roll: -90.0
+right_yaw: -90.0
+imu_z: 0.13

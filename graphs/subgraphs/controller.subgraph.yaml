@@ -1,0 +1,19 @@
+# The controller's slot: from where the robot is (pose) and where it should go (goal) to a velocity command (cmd).
+# The interface is the contract; what is inside can be replaced by another sub-graph with the same ports (a planner
+# with a costmap, a path follower: fw blocks, not ROS topics), and the graphs that place it do not change.
+#   inputs:  pose  fw/PoseStamped, at the feedback's rate (wheel odometry, or ORB-SLAM3's pose)
+#            goal  fw/PoseStamped, in the pose's frame
+#   outputs: cmd   fw/Twist: linear.x in m/s, angular.z in rad/s
+# This one is the simplest: GoToGoal (algorithms/go_to_goal), a proportional controller.
+version: 1
+description: go to a goal pose; pose and goal in, a velocity command out
+blocks:
+  go: { algorithm: GoToGoal }
+edges:
+  - config://go_to_goal.yaml -> go.params
+ports:
+  inputs:
+    pose: { to: go.pose }
+    goal: { to: go.goal }
+  outputs:
+    cmd: { from: go.cmd }

@@ -1,0 +1,51 @@
+# The drive: a velocity command (/cmd_vel) to the two motors, through the wheel loop.
+#   fw launch graphs/drive.graph.yaml                 the real target: the bench's motor model (devices/motors)
+#   fw launch graphs/drive.graph.yaml --target sim    the robot's motors and encoders in the world
+# Drive it from another shell: ros2 run teleop_twist_keyboard teleop_twist_keyboard
+# Stop it:                     ros2 topic pub --once /estop std_msgs/msg/Bool "{data: true}"
+version: 1
+ros_distro: humble
+robots:
+  diffbot: { kind: diffbot, path: ../robots/diffbot }   # this repository's robot (under a robots root: /robots/diffbot)
+sim: { mode: lockstep }
+boxes:
+  drive:
+    workers: 1   # the wheel loop has its own thread; one worker keeps a lockstep run repeatable
+    tap_record: true
+    blocks:
+      motors:     { device: Motors, sim: { encoders: encoders, torque: motors } }
+      estimator:  { algorithm: SpeedEstimator }
+      pid:        { algorithm: WheelPid }
+      kinematics: { algorithm: kinematics }
+      odom:       { algorithm: WheelOdom }
+      cmd:        { ros: cmd_in, topics: { cmd: /cmd_vel } }
+      estop:      { ros: estop_in, topics: { stop: /estop } }
+  io:
+    workers: 1
+    priority: { nice: 10 }
+    blocks:
+      ros: { ros: odom_out, topics: { odom: /odom } }
+      tf:  { ros: odom_tf }
+edges:
+  - config://bench.yaml      -> motors.params
+  - config://estimator.yaml  -> estimator.params
+  - config://wheel_pid.yaml  -> pid.gains
+  - config://odom.yaml       -> odom.params
+  - robot://diffbot/hardware -> [motors.hw, pid.hw, kinematics.hw, odom.hw]
+  # the wheel loop: read the encoders, estimate the speeds, control, write the motors
+  - motors.encoders    -> [estimator.angles, odom.angles]
+  - estimator.speeds   -> pid.speeds
+  - pid.torque         -> motors.torque
+  # its setpoint, from outside the loop
+  - cmd.cmd            -> kinematics.cmd
+  - kinematics.setpoint -> pid.setpoint
+  - estop.stop         -> pid.estop
+  - odom.odom          -> ros.odom
+  - odom.tf            -> tf.base
+groups:
+  wheel_loop: { period: 2ms, blocks: [motors, estimator, pid], rt_priority: 80 }
+taps:
+  - { output: estimator.speeds, record: true }
+  - { output: kinematics.setpoint, record: true }
+  - { output: pid.torque, record: true }
+  - { output: odom.pose, record: true }

@@ -1,0 +1,5 @@
+k_distance: 0.8
+k_heading: 2.5
+max_speed: 0.5
+max_turn: 2.0
+tolerance: 0.05

@@ -1,0 +1,6 @@
+# The bench's motor model (real target only: in the world, the world's motors). The test world's --motor 0.01,0.02,0.05
+# and --encoder-cpr 4096 are the same motors.
+inertia: 0.01
+damping: 0.02
+friction: 0.05
+encoder_cpr: 4096

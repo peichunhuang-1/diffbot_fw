@@ -1,0 +1,6 @@
+# The wheels' speed controller. Tune it while it runs: fw params set 'config://wheel_pid.yaml#/kp' 0.3
+kp: 0.25
+ki: 2.5
+kd: 0.0
+friction: 0.05
+setpoint_timeout: 0.3

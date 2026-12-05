@@ -1,7 +1,34 @@
 # diffbot_fw
 
-Blocks and graphs for fw 0.1.0 on ROS 2 humble. `fw new` wrote this file; change it as the
-project grows.
+The control of a two-wheeled robot on fw, down to the motors: the simulated robot gives two motors (torque commands)
+and their encoders, and this project closes the loop on the wheels' speeds, drives the robot with a velocity command,
+tracks where it is by its wheels, and takes it to a goal. It is one of the examples of fw's tutorial (B chapters),
+beside `orb_slam3_fw`, whose pose can be this robot's feedback.
+
+```
+ /goal_pose ──► controller (sub-graph slot) ──cmd──► kinematics ──setpoint──┐
+                    ▲ pose                                                   ▼
+                    │              ┌──────────── group wheel_loop, 500 Hz ────────────┐
+                wheel_odom ◄───────┤ motors (device) ─► speed_estimator ─► wheel_pid ─┤──► torques
+                    │              └───────── encoders ◄───────────────────────────────┘
+                 /odom, /tf                                   /estop ──► wheel_pid (latched stop)
+```
+
+| Block | What it does |
+|---|---|
+| `devices/motors` | The motors and encoders. Under `--target sim` the robot's `motors` (joint_effort) and `encoders` (joint_state); under the real target the bench's motor model (`bench_motors.hpp`), standing in for hardware |
+| `algorithms/speed_estimator` | Wheel speeds from encoder angles: differences, then a low-pass filter |
+| `algorithms/wheel_pid` | Per wheel PI (+D on the measurement, + friction feed-forward), anti-windup, torque limit; the actuator: `SAFE_STOP`, `/estop`, watchdog; an old setpoint counts as standing still |
+| `algorithms/kinematics` | `(v, w)` to the wheels' setpoints, scaled down together at the top speed |
+| `algorithms/wheel_odom` | Dead reckoning from the encoders: `pose`, `/odom`, `/tf` |
+| `graphs/subgraphs/controller.subgraph.yaml` | The controller's slot: `pose`, `goal` in, `cmd` out; inside, `algorithms/go_to_goal`. Replace it with another sub-graph of the same ports (a planner, a path follower) |
+
+| Graph | |
+|---|---|
+| `graphs/drive.graph.yaml` | Teleop: `/cmd_vel` to the wheels |
+| `graphs/diffbot.graph.yaml` | `/goal_pose` through the controller, on wheel odometry |
+
+The robot is `robots/diffbot/` (its `robot.yaml` and URDF); the graphs name it by a relative path.
 
 ## What you need
 
@@ -31,8 +58,8 @@ Each new shell sources `install/setup.bash` again (after the two above). A block
 ## Check and run
 
 ```bash
-fw check graphs/example.graph.yaml        # what is wrong with the graph, before anything runs
-fw launch graphs/example.graph.yaml       # runs until Ctrl-C
+fw check graphs/drive.graph.yaml          # what is wrong with the graph, before anything runs (both targets)
+fw launch graphs/drive.graph.yaml         # runs until Ctrl-C: the bench's motors
 fw packages                               # the fw packages this project can use, and where each comes from
 fw docs list --types                      # the types they offer; fw docs show <type> for one
 ```
@@ -45,9 +72,22 @@ A graph that names a robot (`robots:`) runs in the robot's world with `--target 
 blocks marked `targets: [real]` are left out.
 
 ```bash
-fw check graphs/<graph>.graph.yaml --target sim
-fw launch graphs/<graph>.graph.yaml --target sim
+fw_sim_mock --robot robots/diffbot/robot.yaml:r1 --mode lockstep \
+    --motor 0.01,0.02,0.05,1.5 --encoder-cpr 4096 --diff-drive 0.05,0.3     # the test world, in its own shell
+fw launch graphs/diffbot.graph.yaml --target sim
+ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped \
+    "{header: {frame_id: odom}, pose: {position: {x: 1.0, y: 0.5}, orientation: {w: 1.0}}}"
+ros2 topic pub --once /estop std_msgs/msg/Bool "{data: true}"           # stops the motors until the next start
 ```
+
+`python3 tests/check_wheel_loop.py --project .` runs all of it on the test world and checks the step response, the
+stop and the goal (`colcon test` runs it too).
+
+### Tuning the wheel loop
+
+`config/wheel_pid.yaml` holds the gains; change them while it runs (`fw params set 'config://wheel_pid.yaml#/kp' 0.3`) and
+watch the taps `estimator.speeds`, `kinematics.setpoint` and `pid.torque` in `fw viewer`. The bench's motor model
+(`config/bench.yaml`) and the test world's `--motor` are the same motors, so gains tuned on one hold on the other.
 
 ### On the robot
 
@@ -69,7 +109,7 @@ loaded, and `fw packages` marks it `mismatch`. After `apt-get install` of a new 
 ```bash
 rm -rf build install log
 colcon build
-fw check graphs/example.graph.yaml
+fw check graphs/drive.graph.yaml
 ```
 
 and `fw skill --update` renews `.claude/skills/fw/SKILL.md` for the new version. See `concepts/versioning.md` in
@@ -92,4 +132,6 @@ fw pack -o dist --verify
 | `types/`, `params/` | message types and parameter structures |
 | `graphs/` | `*.graph.yaml`, sub-graphs (`graphs/subgraphs/*.subgraph.yaml`) and trees (`graphs/trees/*.tree.yaml`) |
 | `config/` | the parameter files graphs read by `config://` |
+| `robots/diffbot/` | the robot: `robot.yaml`, URDF |
+| `tests/` | the wheel loop on the test world |
 | `bags/`, `data/` | recordings and data files |

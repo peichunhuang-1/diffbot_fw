@@ -20,7 +20,7 @@ beside `orb_slam3_fw`, whose pose can be this robot's feedback.
 | `algorithms/speed_estimator` | Wheel speeds from encoder angles: differences, then a low-pass filter |
 | `algorithms/wheel_pid` | Per wheel PI (+D on the measurement, + friction feed-forward), anti-windup, torque limit; the actuator: `SAFE_STOP`, `/estop`, watchdog; an old setpoint counts as standing still |
 | `algorithms/kinematics` | `(v, w)` to the wheels' setpoints, scaled down together at the top speed |
-| `algorithms/wheel_odom` | Dead reckoning from the encoders: `pose`, `/odom`, `/tf` |
+| `algorithms/wheel_odom` | Dead reckoning from the encoders: `pose`, `/odom`, `/tf`; the service `/reset_odom` (std_srvs/Trigger) starts it over at the origin |
 | `drivers/stereo_camera`, `drivers/imu` | The cameras and the IMU, for ORB-SLAM3; in the world, the world's (the bench has none) |
 | `graphs/subgraphs/controller.subgraph.yaml` | The controller's slot: `pose`, `goal` in, `cmd` out; inside, `algorithms/go_to_goal`. Replace it with another sub-graph of the same ports (a planner, a path follower) |
 
@@ -80,6 +80,7 @@ fw launch graphs/diffbot.graph.yaml --target sim
 ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped \
     "{header: {frame_id: odom}, pose: {position: {x: 1.0, y: 0.5}, orientation: {w: 1.0}}}"
 ros2 topic pub --once /estop std_msgs/msg/Bool "{data: true}"           # stops the motors until the next start
+ros2 service call /reset_odom std_srvs/srv/Trigger                       # the odometry starts over where the robot is
 ```
 
 `python3 tests/check_wheel_loop.py --project .` runs all of it on the test world and checks the step response, the

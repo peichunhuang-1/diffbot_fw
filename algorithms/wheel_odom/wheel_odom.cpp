@@ -5,9 +5,14 @@
 // It sends, at most `rate` times a second: the pose in the odom frame (`pose`, the controller's feedback by default),
 // the same with the speeds as nav_msgs/Odometry (`odom`, for ROS's /odom) and the odom -> base_link transform (`tf`).
 // The pose drifts: wheels slip, and the track is never exactly the robot's. Feedback that does not drift (ORB-SLAM3's
-// pose, graphs/diffbot_slam.graph.yaml) takes its place in the controller.
+// pose, systems/diffbot_slam.graph.yaml) takes its place in the controller.
+//
+// It serves `reset` (std_srvs/Trigger; /reset_odom through the ROS boundary): the pose starts over at the origin,
+// where the robot is now.
 #include <cmath>
 #include <cstdint>
+
+#include <std_srvs/srv/trigger.hpp>
 
 #include "fw/fw.hpp"
 #include "fw/ros/msgs/geometry.hpp"
@@ -21,7 +26,7 @@ fw::Quaternion yaw_to_quaternion(double yaw) { return {0, 0, std::sin(yaw / 2), 
 
 class WheelOdom {
   public:
-    void operator()(const fw::Msg<diffbot_fw::WheelAngles>& angles, const diffbot_fw::DriveHardware& hw,
+    void on_angles(const fw::Msg<diffbot_fw::WheelAngles>& angles, const diffbot_fw::DriveHardware& hw,
                     const diffbot_fw::OdomParams& p, fw::Optional<fw::PoseStamped>& pose,
                     fw::Optional<fw::Odometry>& odom, fw::Optional<fw::TransformStamped>& tf) {
         const std::int64_t now = angles.stamp().ns;
@@ -49,6 +54,14 @@ class WheelOdom {
         tf = fw::TransformStamped{"odom", "base_link", {{x_, y_, 0}, here.orientation}};
     }
 
+    void on_reset(const std_srvs::srv::Trigger::Request&, fw::Responder<std_srvs::srv::Trigger> r) {
+        x_ = y_ = yaw_ = 0;  // the handlers never run at once: no lock
+        std_srvs::srv::Trigger::Response res;
+        res.success = true;
+        res.message = "odometry reset";
+        r.reply(std::move(res));
+    }
+
     void on_activate() { have_ = false, x_ = y_ = yaw_ = v_ = w_ = 0; }  // every start, and a world that starts over
 
   private:
@@ -60,7 +73,9 @@ class WheelOdom {
 }  // namespace
 
 FW_REGISTER_ALGORITHM_CLASS(WheelOdom,
-    INPUTS(("angles", diffbot_fw::WheelAngles, trigger), ("hw", diffbot_fw::DriveHardware, latest),
-           ("params", diffbot_fw::OdomParams, latest)),
+    INPUTS(("hw", diffbot_fw::DriveHardware, latest), ("params", diffbot_fw::OdomParams, latest)),
     OUTPUTS(("pose", fw::PoseStamped), ("odom", fw::Odometry), ("tf", fw::TransformStamped)),
+    ON(("angles", diffbot_fw::WheelAngles, trigger), &WheelOdom::on_angles, USES("hw", "params"),
+       EMITS("pose", "odom", "tf")),
+    SERVES(("reset", std_srvs::srv::Trigger), &WheelOdom::on_reset),
     ON_ACTIVATE(&WheelOdom::on_activate));

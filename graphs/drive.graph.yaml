@@ -20,6 +20,7 @@ boxes:
       odom:       { algorithm: WheelOdom }
       cmd:        { ros: cmd_in, topics: { cmd: /cmd_vel } }
       estop:      { ros: estop_in, topics: { stop: /estop } }
+      reset:      { ros: odom_reset_in, service: { name: /reset_odom, timeout: 1s } }
   io:
     workers: 1
     priority: { nice: 10 }
@@ -40,6 +41,7 @@ edges:
   - cmd.cmd            -> kinematics.cmd
   - kinematics.setpoint -> pid.setpoint
   - estop.stop         -> pid.estop
+  - reset.call         -> odom.reset
   - odom.odom          -> ros.odom
   - odom.tf            -> tf.base
 groups:

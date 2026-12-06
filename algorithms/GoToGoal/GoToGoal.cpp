@@ -1,4 +1,4 @@
-// go_to_goal: the simple controller of graphs/subgraphs/controller.subgraph.yaml. At every pose it turns toward the
+// GoToGoal: the simple controller of graphs/subgraphs/controller.subgraph.yaml. At every pose it turns toward the
 // goal and drives at it: the turn rate in proportion to the heading error, the forward speed in proportion to the
 // distance and reduced by cos(heading error), so that it turns in place when the goal is behind it. Within
 // `tolerance` it stops. Without a goal yet it stands still.
@@ -10,7 +10,7 @@
 
 #include "fw/fw.hpp"
 #include "fw/ros/msgs/geometry.hpp"
-#include "params/goal_params.hpp"
+#include "params/go_to_goal_params.hpp"
 
 namespace {
 double yaw_of(const fw::Quaternion& q) {

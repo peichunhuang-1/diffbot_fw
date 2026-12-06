@@ -9,26 +9,25 @@ beside `orb_slam3_fw`, whose pose can be this robot's feedback.
  /goal_pose ──► controller (sub-graph slot) ──cmd──► kinematics ──setpoint──┐
                     ▲ pose                                                   ▼
                     │              ┌──────────── group wheel_loop, 500 Hz ────────────┐
-                wheel_odom ◄───────┤ motors (device) ─► speed_estimator ─► wheel_pid ─┤──► torques
+                 WheelOdom ◄───────┤ Motors (device) ─► SpeedEstimator ─► WheelPid ───┤──► torques
                     │              └───────── encoders ◄───────────────────────────────┘
-                 /odom, /tf                                   /estop ──► wheel_pid (latched stop)
+                 /odom, /tf                                   /estop ──► WheelPid (latched stop)
 ```
 
 | Block | What it does |
 |---|---|
-| `devices/motors` | The motors and encoders. Under `--target sim` the robot's `motors` (joint_effort) and `encoders` (joint_state); under the real target the bench's motor model (`bench_motors.hpp`), standing in for hardware |
-| `algorithms/speed_estimator` | Wheel speeds from encoder angles: differences, then a low-pass filter |
-| `algorithms/wheel_pid` | Per wheel PI (+D on the measurement, + friction feed-forward), anti-windup, torque limit; the actuator: `SAFE_STOP`, `/estop`, watchdog; an old setpoint counts as standing still |
+| `devices/Motors` | The motors and encoders. Under `--target sim` the robot's `motors` (joint_effort) and `encoders` (joint_state); under the real target the bench's motor model (`bench_motors.hpp`), standing in for hardware |
+| `algorithms/SpeedEstimator` | Wheel speeds from encoder angles: differences, then a low-pass filter |
+| `algorithms/WheelPid` | Per wheel PI (+D on the measurement, + friction feed-forward), anti-windup, torque limit; the actuator: `SAFE_STOP`, `/estop`, watchdog; an old setpoint counts as standing still |
 | `algorithms/kinematics` | `(v, w)` to the wheels' setpoints, scaled down together at the top speed |
-| `algorithms/wheel_odom` | Dead reckoning from the encoders: `pose`, `/odom`, `/tf`; the service `/reset_odom` (std_srvs/Trigger) starts it over at the origin |
-| `drivers/stereo_camera`, `drivers/imu` | The cameras and the IMU, for ORB-SLAM3; in the world, the world's (the bench has none) |
-| `graphs/subgraphs/controller.subgraph.yaml` | The controller's slot: `pose`, `goal` in, `cmd` out; inside, `algorithms/go_to_goal`. Replace it with another sub-graph of the same ports (a planner, a path follower) |
+| `algorithms/WheelOdom` | Dead reckoning from the encoders: `pose`, `/odom`, `/tf`; the service `/reset_odom` (std_srvs/Trigger) starts it over at the origin |
+| `graphs/subgraphs/controller.subgraph.yaml` | The controller's slot: `pose`, `goal` in, `cmd` out; inside, `algorithms/GoToGoal`. Replace it with another sub-graph of the same ports (a planner, a path follower) |
 
 | Graph | |
 |---|---|
 | `graphs/drive.graph.yaml` | Teleop: `/cmd_vel` to the wheels |
 | `graphs/diffbot.graph.yaml` | `/goal_pose` through the controller, on wheel odometry |
-| `systems/diffbot_slam.graph.yaml` | The same on ORB-SLAM3's pose: places `pkg://orb_slam3_fw/stereo_inertial_slam.subgraph.yaml`, fed by the world's stereo pair and IMU. Needs `orb_slam3_fw` installed, and Isaac Sim (the test world's images cannot be tracked). In `systems/`, not `graphs/`, so that building this package does not need `orb_slam3_fw` |
+| `systems/diffbot_slam.graph.yaml` | The same on ORB-SLAM3's pose: places `pkg://orb_slam3_fw/stereo_inertial_slam.subgraph.yaml`, fed by the world's stereo pair and IMU (blocks only in the world). Needs `orb_slam3_fw` installed, and Isaac Sim (the test world's images cannot be tracked). In `systems/`, not `graphs/`, so that building this package does not need `orb_slam3_fw` |
 
 The robot is `robots/diffbot/` (its `robot.yaml` and URDF); the graphs name it by a relative path.
 
@@ -131,7 +130,7 @@ fw pack -o dist --verify
 
 | Folder | What goes there |
 |---|---|
-| `algorithms/`, `drivers/`, `devices/` | blocks, one folder each (`fw scaffold` or the editor's **New block…** writes them) |
+| `algorithms/`, `devices/` | blocks, one folder each (`fw scaffold` or the editor's **New block…** writes them) |
 | `types/`, `params/` | message types and parameter structures |
 | `graphs/` | `*.graph.yaml`, sub-graphs (`graphs/subgraphs/*.subgraph.yaml`) and trees (`graphs/trees/*.tree.yaml`) |
 | `config/` | the parameter files graphs read by `config://` |

@@ -1,4 +1,4 @@
-// wheel_odom: the robot's pose from its wheels (dead reckoning). Every encoder reading moves the pose by the distance
+// WheelOdom: the robot's pose from its wheels (dead reckoning). Every encoder reading moves the pose by the distance
 // each wheel rolled since the last one: forward (dl + dr) / 2 along the mean heading, turning (dr - dl) / track.
 // Angles rather than speeds: summing angle differences loses nothing to the speed estimate's filter.
 //

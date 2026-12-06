@@ -1,5 +1,5 @@
 #pragma once
-// EstimatorParams: how algorithms/speed_estimator turns encoder angles into speeds.
+// EstimatorParams: how algorithms/SpeedEstimator turns encoder angles into speeds.
 
 #include "fw/fw.hpp"
 

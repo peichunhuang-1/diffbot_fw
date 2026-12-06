@@ -1,5 +1,5 @@
 #pragma once
-// GoToGoalParams: the simple controller of graphs/subgraphs/controller.subgraph.yaml (algorithms/go_to_goal).
+// GoToGoalParams: the simple controller of graphs/subgraphs/controller.subgraph.yaml (algorithms/GoToGoal).
 
 #include "fw/fw.hpp"
 

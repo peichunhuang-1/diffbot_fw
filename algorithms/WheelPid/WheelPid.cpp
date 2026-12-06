@@ -1,5 +1,5 @@
-// wheel_pid: the wheels' speed controller, and the actuator that writes the motors. Each cycle of the group wheel_loop
-// it takes the measured speeds (speed_estimator) and the setpoint (kinematics, a latest input: it comes from outside
+// WheelPid: the wheels' speed controller, and the actuator that writes the motors. Each cycle of the group wheel_loop
+// it takes the measured speeds (SpeedEstimator) and the setpoint (kinematics, a latest input: it comes from outside
 // the group), and sends each motor a torque: a PI controller on the speed error, a D term on the measured speed, and a
 // feed-forward against Coulomb friction, limited to the motors' torque.
 //

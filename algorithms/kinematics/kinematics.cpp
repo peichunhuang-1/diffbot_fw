@@ -1,7 +1,7 @@
 // kinematics: a velocity command (forward speed v in m/s, turn rate w in rad/s) to the two wheels' speed setpoints
 // of a differential drive: left = (v - w*track/2) / r, right = (v + w*track/2) / r. When either would be faster
 // than the motors' top speed, both are scaled down together, so the robot keeps its curve and only goes slower.
-// The setpoint keeps the command's stamp: wheel_pid takes an old one as standing still.
+// The setpoint keeps the command's stamp: WheelPid takes an old one as standing still.
 #include <algorithm>
 #include <cmath>
 

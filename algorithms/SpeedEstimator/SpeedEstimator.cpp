@@ -1,4 +1,4 @@
-// speed_estimator: the wheels' speeds from their encoders. An encoder gives angles in whole counts, so the difference
+// SpeedEstimator: the wheels' speeds from their encoders. An encoder gives angles in whole counts, so the difference
 // of two readings jumps by a count's worth (2*pi/cpr / period: 0.77 rad/s at 4096 counts and 500 Hz); a first-order
 // low-pass filter with its corner at `cutoff` smooths it, at the cost of some lag. In the group wheel_loop it runs right
 // after motors reads, in the same cycle.

@@ -1,5 +1,5 @@
 #pragma once
-// PidParams: the gains of the wheels' speed controller (algorithms/wheel_pid). The same gains for both wheels.
+// PidParams: the gains of the wheels' speed controller (algorithms/WheelPid). The same gains for both wheels.
 // config/wheel_pid.yaml sets them; fw params set changes them while it runs.
 
 #include "fw/fw.hpp"

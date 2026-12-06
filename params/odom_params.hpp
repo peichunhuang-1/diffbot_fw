@@ -1,5 +1,5 @@
 #pragma once
-// OdomParams: how often algorithms/wheel_odom sends the pose it integrates at every encoder reading.
+// OdomParams: how often algorithms/WheelOdom sends the pose it integrates at every encoder reading.
 
 #include "fw/fw.hpp"
 

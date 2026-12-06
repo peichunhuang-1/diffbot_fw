@@ -12,7 +12,7 @@ find_package(std_msgs REQUIRED)       # Bool (/estop)
 find_package(std_srvs REQUIRED)       # Trigger (/reset_odom)
 
 # Builds every block under algorithms/, devices/, types/ and params/ and writes the package's manifest
-fw_add_blocks(LIBRARIES fw::ros fw::image ${sensor_msgs_TARGETS} ${geometry_msgs_TARGETS} ${nav_msgs_TARGETS}
+fw_add_blocks(LIBRARIES fw::ros ${sensor_msgs_TARGETS} ${geometry_msgs_TARGETS} ${nav_msgs_TARGETS}
               ${std_msgs_TARGETS} ${std_srvs_TARGETS})
 
 # The robot's description, so that an installed diffbot_fw also gives it (share/diffbot_fw/robots/diffbot)

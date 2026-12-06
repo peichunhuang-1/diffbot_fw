@@ -1,6 +1,6 @@
 #pragma once
-// BenchParams: the motor model that devices/motors runs under the real target. This example's robot has no hardware
-// of its own, so on the bench the device's "motor controller" is a model (devices/motors/bench_motors.hpp); a real robot's
+// BenchParams: the motor model that devices/Motors runs under the real target. This example's robot has no hardware
+// of its own, so on the bench the device's "motor controller" is a model (devices/Motors/bench_motors.hpp); a real robot's
 // device would open its serial link here instead. The test world's --motor takes the same four numbers.
 
 #include "fw/fw.hpp"

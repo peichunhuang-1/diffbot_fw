@@ -4,9 +4,8 @@
   <name>diffbot_fw</name>
   <version>0.0.1</version>
   <description>A two-wheeled robot's control on fw: motors device, wheel speed PID, kinematics, odometry, and a controller sub-graph</description>
-  <!-- fw pack refuses this file while the maintainer or the license say TODO: they go into the .deb -->
-  <maintainer email="you@example.com">TODO</maintainer>
-  <license>TODO</license>
+  <maintainer email="p8l2n2s2g2k@gmail.com">peichunhuang-1</maintainer>
+  <license>GPL-3.0-only</license>
 
   <!-- fw itself comes from /opt/fw (fw 0.1.0), sourced before building: it is not a dependency rosdep installs.
        fw scaffold adds a depend below for each installed fw package whose types or blocks this project uses. -->

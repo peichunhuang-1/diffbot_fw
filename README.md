@@ -138,3 +138,7 @@ fw pack -o dist --verify
 | `systems/` | graphs that compose this package with others (`orb_slam3_fw`) |
 | `tests/` | the wheel loop on the test world |
 | `bags/`, `data/` | recordings and data files |
+
+## License
+
+GPL-3.0 (`LICENSE`), the same as `orb_slam3_fw`, whose SLAM sub-graph `systems/diffbot_slam.graph.yaml` places.

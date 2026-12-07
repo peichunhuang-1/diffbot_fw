@@ -1,8 +1,0 @@
-# orb_slam3_fw's orb_tracking parameters for the diffbot's cameras (the SLAM sub-graph reads config:// from the project
-# that places it). Copied from orb_slam3_fw's config/orb_tracking.yaml; tune them here.
-# tracking block (params/orb_tracking_params.hpp). Values of ORB-SLAM3's EuRoC settings.
-sensor: stereo_inertial   # stereo | stereo_inertial
-fps: 20
-th_depth: 60.0            # baselines
-insert_kfs_when_lost: true
-th_far_points: 20.0       # m (System.thFarPoints, as TUM-VI_far.yaml); 0: off

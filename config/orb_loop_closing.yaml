@@ -1,5 +1,0 @@
-# orb_slam3_fw's orb_loop_closing parameters for the diffbot's cameras (the SLAM sub-graph reads config:// from the project
-# that places it). Copied from orb_slam3_fw's config/orb_loop_closing.yaml; tune them here.
-# loop_closing block (params/orb_loop_closing_params.hpp)
-active: true   # ORB-SLAM3's loopClosing
-debug: false   # [LC] detection trace on stderr

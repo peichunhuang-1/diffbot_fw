@@ -1,8 +1,8 @@
 # The robot going to a goal on ORB-SLAM3's pose: graphs/diffbot.graph.yaml, with the controller's feedback taken from
 # the SLAM sub-graph of orb_slam3_fw (pkg://, from the installed package) instead of the wheel odometry. The world's
 # stereo pair and IMU feed it; orb_slam3_fw's stereo_rig makes its calibration from the cameras' camera_info and
-# config/stereo_rig.yaml; the SLAM's own parameters are this project's config/orb_*.yaml. Needs orb_slam3_fw
-# installed (its .deb, or its install/ sourced) and a world with cameras that see texture (Isaac Sim: the test world's
+# config/stereo_rig.yaml; the SLAM's own parameters and vocabulary are those installed with orb_slam3_fw (an installed
+# sub-graph reads its package's files). Needs orb_slam3_fw installed (its .deb, or its install/ sourced) and a world with cameras that see texture (Isaac Sim: the test world's
 # images are a synthetic pattern ORB cannot track). The cameras and the IMU are blocks only in the world
 # (targets: [sim]): their ports take the types ORB-SLAM3's inputs want (fw::Image, fw::Imu, fw::CameraInfo).
 # It is in systems/, not graphs/: a graph of graphs/ is installed with this package and its launch file is made when

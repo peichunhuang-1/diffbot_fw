@@ -1,0 +1,5 @@
+# The SLAM sub-graph's values that differ from orb_slam3_fw's own (systems/diffbot_slam.graph.yaml: slam.config).
+orb_tracking.yaml:
+  # ORB-SLAM3 starts the map only on a frame whose acceleration changed by 0.5 m/s²; diffbot stands still until
+  # the controller has a pose, and the controller's pose is the SLAM's: start the map at rest
+  init_min_accel: 0.0

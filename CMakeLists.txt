@@ -5,10 +5,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(ament_cmake REQUIRED)
 find_package(fw REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 # Builds every block under drivers/, algorithms/, devices/, types/, params/ and filesystem/plugins/ and writes the package's manifest.
 # Blocks using ROS 2 message types: fw_add_blocks(LIBRARIES fw::ros ${sensor_msgs_TARGETS}) after
 # find_package(sensor_msgs REQUIRED). _TARGETS brings the headers too; _LIBRARIES does not.
-fw_add_blocks()
+fw_add_blocks(LIBRARIES fw::ros ${sensor_msgs_TARGETS})
 
 ament_package()

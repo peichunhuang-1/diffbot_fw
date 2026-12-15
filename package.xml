@@ -11,6 +11,7 @@
   <!-- fw itself comes from /opt/fw (fw 0.1.0), sourced before building: it is not a dependency rosdep installs.
        fw scaffold adds a depend below for each installed fw package whose types or blocks this project uses. -->
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>sensor_msgs</depend>
 
   <export>
     <build_type>ament_cmake</build_type>

@@ -5,6 +5,11 @@ robots:
 boxes:
   drive:
     blocks:
-      truth: { sim: { pose: truth/base_link }, targets: [sim] }
+      truth:  { sim: { pose: truth/base_link }, targets: [sim] }
+      motors: { device: Motors, period: 2ms, sim: { encoders: encoders, torque: motors } }
+edges:
+  - config://bench.yaml      -> motors.params
+  - robot://diffbot/hardware -> motors.hw
 taps:
   - { output: truth.pose, publish: true }
+  - { output: motors.encoders, publish: true }

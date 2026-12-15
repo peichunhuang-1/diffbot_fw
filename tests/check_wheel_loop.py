@@ -24,6 +24,7 @@ import time
 import rclpy
 from geometry_msgs.msg import PoseStamped, Twist
 from nav_msgs.msg import Odometry
+from rclpy.executors import ExternalShutdownException
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Bool
@@ -141,7 +142,7 @@ try:
     # 1. the step response
     w = world()
     drive = launch("graphs/drive.graph.yaml")
-    up = spin_until(lambda: len(torques) > 10 and len(truth) > 10, 120)
+    up = spin_until(lambda: len(torques) > 10 and len(truth) > 10 or drive.poll() is not None, 120) and drive.poll() is None
     check(up, "drive.graph.yaml runs in the world (torques sent: %d, truth: %d)" % (len(torques), len(truth)))
     if not up:
         raise RuntimeError("not running")
@@ -198,8 +199,10 @@ try:
     torques.clear()
     w = world()
     goto = launch("graphs/diffbot.graph.yaml")
-    up = spin_until(lambda: len(truth) > 10 and len(torques) > 10, 120)
+    up = spin_until(lambda: len(truth) > 10 and len(torques) > 10 or goto.poll() is not None, 120) and goto.poll() is None
     check(up, "diffbot.graph.yaml runs in the world")
+    if not up:
+        raise RuntimeError("not running")
     gx, gy = 1.0, 0.5
 
     def send_goal():
@@ -229,11 +232,13 @@ try:
     check(reached, "reaches the goal within %.2f m and stops" % GOAL_TOLERANCE)
 except RuntimeError:
     pass
+except ExternalShutdownException:  # a SIGINT or SIGTERM to the test (a timeout) shut rclpy down
+    check(False, "the test ran to its end (it was interrupted)")
 finally:
     for p in procs:
         stop(p)
     node.destroy_node()
-    rclpy.shutdown()
+    rclpy.try_shutdown()  # rclpy may have shut down already (interrupted)
 
 if failures:
     print("logs in", scratch)

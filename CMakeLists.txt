@@ -8,10 +8,12 @@ find_package(fw REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
 
 # Builds every block under drivers/, algorithms/, devices/, types/, params/ and filesystem/plugins/ and writes the package's manifest.
 # Blocks using ROS 2 message types: fw_add_blocks(LIBRARIES fw::ros ${sensor_msgs_TARGETS}) after
 # find_package(sensor_msgs REQUIRED). _TARGETS brings the headers too; _LIBRARIES does not.
-fw_add_blocks(LIBRARIES fw::ros ${sensor_msgs_TARGETS} ${std_msgs_TARGETS} ${geometry_msgs_TARGETS})
+fw_add_blocks(LIBRARIES fw::ros ${sensor_msgs_TARGETS} ${std_msgs_TARGETS} ${geometry_msgs_TARGETS} ${nav_msgs_TARGETS} ${std_srvs_TARGETS})
 
 ament_package()

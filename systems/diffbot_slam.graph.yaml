@@ -11,7 +11,7 @@
 #   fw launch systems/diffbot_slam.graph.yaml --target sim
 #   ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped "{header: {frame_id: odom}, pose: {position: {x: 1.0}}}"
 # ORB-SLAM3 starts its map only once the body moves; here the controller waits for the SLAM's pose, so
-# config/slam_overrides.yaml starts it at rest (init_min_accel: 0), else the robot would wait for itself.
+# config/slam.yaml starts it at rest (init_min_accel: 0), else the robot would wait for itself.
 # The goal is in ORB-SLAM3's odom frame: where the robot started, as the wheel odometry's is. The wheel odometry
 # still goes to /odom; its odom -> base_link is not on /tf here, so that the two do not fight over the frame.
 version: 1
@@ -78,7 +78,7 @@ edges:
   - goal.goal          -> controller.goal
   - controller.cmd     -> kinematics.cmd
   - odom.odom          -> ros.odom
-  - config://slam_overrides.yaml -> slam.config
+  - config://slam.yaml -> slam.config
 taps:
   - { output: truth.pose, publish: true }
   - { output: slam.pose, record: true }

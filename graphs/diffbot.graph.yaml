@@ -58,5 +58,6 @@ taps:
   - { output: truth.pose, publish: true }
   - { output: estimator.speeds, record: true }
   - { output: kinematics.setpoint, record: true }
+  - { output: pid.torque, record: true }
   - { output: odom.pose, record: true }
   - { output: controller.cmd, record: true }

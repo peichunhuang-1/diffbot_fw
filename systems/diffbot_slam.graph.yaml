@@ -81,6 +81,9 @@ edges:
   - config://slam.yaml -> slam.config
 taps:
   - { output: truth.pose, publish: true }
+  - { output: estimator.speeds, record: true }
+  - { output: kinematics.setpoint, record: true }
+  - { output: pid.torque, record: true }
   - { output: slam.pose, record: true }
   - { output: odom.pose, record: true }
   - { output: controller.cmd, record: true }

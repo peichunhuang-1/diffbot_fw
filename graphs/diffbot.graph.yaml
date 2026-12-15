@@ -33,6 +33,7 @@ boxes:
     blocks:
       ros: { ros: odom_out, topics: { odom: /odom } }
       tf:  { ros: odom_tf }
+      lidar: { sim: { lidar: lidar }, targets: [sim] }
 edges:
   - config://bench.yaml      -> motors.params
   - config://estimator.yaml  -> estimator.params

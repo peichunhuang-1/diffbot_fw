@@ -40,13 +40,27 @@
   <link name="imu_link"/>
   <joint name="imu_mount" type="fixed"><parent link="base_link"/><child link="imu_link"/><origin xyz="0 0 0.13"/></joint>
 
-  <!-- the stereo pair, 0.11 m apart, looking forward (camera frames: z forward, x right, y down) -->
+  <!-- the stereo pair, 0.11 m apart, looking forward. cam_*_link is the camera's body (x forward, z up): the world
+       renders along its +x, image up its +z (robot.yaml's frame:). cam_*_optical is the image's frame (z forward,
+       x right, y down), the one config/stereo_rig.yaml describes. -->
   <link name="cam_left_link"/>
   <joint name="cam_left_mount" type="fixed">
-    <parent link="base_link"/><child link="cam_left_link"/><origin xyz="0.18 0.055 0.15" rpy="-1.5708 0 -1.5708"/>
+    <parent link="base_link"/><child link="cam_left_link"/><origin xyz="0.18 0.055 0.15" rpy="0 0 0"/>
+  </joint>
+  <link name="cam_left_optical"/>
+  <joint name="cam_left_optical_joint" type="fixed">
+    <parent link="cam_left_link"/><child link="cam_left_optical"/><origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
   </joint>
   <link name="cam_right_link"/>
   <joint name="cam_right_mount" type="fixed">
-    <parent link="base_link"/><child link="cam_right_link"/><origin xyz="0.18 -0.055 0.15" rpy="-1.5708 0 -1.5708"/>
+    <parent link="base_link"/><child link="cam_right_link"/><origin xyz="0.18 -0.055 0.15" rpy="0 0 0"/>
+  </joint>
+  <link name="cam_right_optical"/>
+  <joint name="cam_right_optical_joint" type="fixed">
+    <parent link="cam_right_link"/><child link="cam_right_optical"/><origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+  <link name="lidar_link"/>
+  <joint name="lidar_mount" type="fixed">
+    <parent link="base_link"/><child link="lidar_link"/><origin xyz="0 0 0.1" rpy="0 0 0"/>
   </joint>
 </robot>

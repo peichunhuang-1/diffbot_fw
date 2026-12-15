@@ -8,6 +8,7 @@ sensors:
   imu:       { kind: imu,    frame: imu_link,       rate: 200 }
   cam_left:  { kind: camera, frame: cam_left_link,  rate: 20, width: 752, height: 480 }
   cam_right: { kind: camera, frame: cam_right_link, rate: 20, width: 752, height: 480 }
+  lidar:     { kind: lidar,  frame: lidar_link,     rate: 10, pattern: mid360}
 actuators:
   motors: { kind: joint_effort, joints: [left, right] }              # the motors' torques
 truth: [base_link]

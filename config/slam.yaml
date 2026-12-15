@@ -1,0 +1,60 @@
+# Config overrides of sub-graph instance 'slam' (pkg://orb_slam3_fw/stereo_inertial_slam.subgraph.yaml).
+# Each top-level key is a config file the sub-graph reads. Uncomment a key and the values under it to change them;
+# whatever is left out keeps its default. Maps are merged key by key; a list or a value is replaced whole.
+#
+# orb_extractor.yaml:   # defaults: /opt/ros/humble/share/orb_slam3_fw/config/orb_extractor.yaml
+#   # orb_extractor block (params/orb_extractor_params.hpp). Values as ORB-SLAM3's EuRoC settings.
+#   backend: auto     # auto | gpu | cpu
+#   nfeatures: 500   # per eye
+#   scale_factor: 1.2
+#   nlevels: 8
+#   ini_th_fast: 20
+#   min_th_fast: 7
+#   per_cell_threshold: true
+#   distribute: true
+#   cells_per_feature: 1.0
+#   abort_corner_fraction: 0.0
+#   edge_threshold: 19
+#   keep_pyramid: true   # orb_matcher's sub-pixel refinement reads it
+#
+# The installed orb_extractor.yaml has nfeatures: 500, but Tracking initializes only on a frame with > 500
+# keypoints: the extractor's cap keeps it from ever starting. ORB-SLAM3's EuRoC stereo-inertial value:
+orb_extractor.yaml:
+  nfeatures: 1200
+
+# orb_loop_closing.yaml:   # defaults: /opt/ros/humble/share/orb_slam3_fw/config/orb_loop_closing.yaml
+#   # loop_closing block (params/orb_loop_closing_params.hpp)
+#   active: true   # ORB-SLAM3's loopClosing
+#   debug: false   # [LC] detection trace on stderr
+#
+# orb_matcher.yaml:   # defaults: /opt/ros/humble/share/orb_slam3_fw/config/orb_matcher.yaml
+#   # orb_matcher block (params/orb_matcher_params.hpp). Defaults measured on EuRoC (algorithms/orb_matcher/README.md).
+#   # matching
+#   th_dist: 75
+#   ratio: 0.7
+#   octave_window: 1
+#   sigma_px: 1.0
+#   gate_k: 3.0
+#   min_depth: 0.15
+#   max_depth: 0.0          # 0: unlimited
+#   min_epipole_deg: 5.0
+#   # triangulation
+#   min_parallax_deg: 1.146
+#   chi2: 5.991
+#   # sub-pixel refinement (needs orb_extractor keep_pyramid: true)
+#   subpixel: true
+#   subpixel_half_window: 5
+#   subpixel_range: 5
+#   subpixel_fit: ssd       # ssd | sad | sad_v
+#   subpixel_device: auto   # auto | gpu | cpu (auto: GPU when orb_extractor runs on the GPU)
+#   # calibration
+#   max_fit_error_px: 0.5
+#
+orb_tracking.yaml:   # defaults: /opt/ros/humble/share/orb_slam3_fw/config/orb_tracking.yaml
+#   # tracking block (params/orb_tracking_params.hpp). Values of ORB-SLAM3's EuRoC settings.
+#   sensor: stereo_inertial   # stereo | stereo_inertial
+#   fps: 20
+#   th_depth: 60.0            # baselines
+#   insert_kfs_when_lost: true
+  init_min_accel: 0.0       # diffbot waits for the SLAM pose before moving: start the map at rest (0.5 would deadlock)
+#   th_far_points: 20.0       # m (System.thFarPoints, as TUM-VI_far.yaml); 0: off

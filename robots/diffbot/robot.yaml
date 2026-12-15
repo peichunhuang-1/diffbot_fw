@@ -1,0 +1,19 @@
+# diffbot: two driven wheels (left, right) and a caster. The robot's description, shared by the simulated world and
+# by fw (robots: in a graph). Its folder is named as its name: under a robots root it is /robots/diffbot.
+fw_robot: 1
+name: diffbot
+model: urdf/diffbot.urdf
+sensors:
+  encoders:  { kind: joint_state, joints: [left, right] }            # every physics step: the wheels' encoders
+  imu:       { kind: imu,    frame: imu_link,       rate: 200 }
+  cam_left:  { kind: camera, frame: cam_left_link,  rate: 20, width: 752, height: 480 }
+  cam_right: { kind: camera, frame: cam_right_link, rate: 20, width: 752, height: 480 }
+actuators:
+  motors: { kind: joint_effort, joints: [left, right] }              # the motors' torques
+truth: [base_link]
+hardware:
+  wheel_radius: { value: 50,  unit: mm,    doc: "wheel radius, to the tread" }
+  track:        { value: 0.3, unit: m,     doc: "between the wheels' contact points" }
+  max_speed:    { value: 20,  unit: rad/s, doc: "the top speed a wheel is commanded" }
+  max_torque:   { value: 1.5, unit: N*m,   doc: "the most torque a motor gives, at the wheel" }
+  encoder_cpr:  { value: 4096, unit: 1,    doc: "encoder counts per wheel turn" }

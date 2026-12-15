@@ -1,0 +1,10 @@
+version: 1
+ros_distro: humble
+robots:
+  diffbot: { kind: diffbot, path: ../robots/diffbot }
+boxes:
+  drive:
+    blocks:
+      truth: { sim: { pose: truth/base_link }, targets: [sim] }
+taps:
+  - { output: truth.pose, publish: true }

@@ -1,0 +1,62 @@
+# The robot going to a goal: the drive (graphs/drive.graph.yaml), with the controller's slot
+# (graphs/subgraphs/controller.subgraph.yaml) giving its command. The controller's feedback is the wheel odometry.
+#   fw launch graphs/diffbot.graph.yaml --target sim
+#   ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped "{header: {frame_id: odom}, pose: {position: {x: 1.0, y: 0.5}}}"
+# systems/diffbot_slam.graph.yaml gives the controller ORB-SLAM3's pose instead.
+version: 1
+ros_distro: humble
+robots:
+  diffbot: { kind: diffbot, path: ../robots/diffbot }
+sim: { mode: lockstep }
+boxes:
+  drive:
+    workers: 1   # the wheel loop has its own thread; one worker keeps a lockstep run repeatable
+    tap_record: true
+    blocks:
+      truth:      { sim: { pose: truth/base_link }, targets: [sim] }   # the true pose, only the world knows it
+      motors:     { device: Motors, sim: { encoders: encoders, torque: motors } }
+      estimator:  { algorithm: SpeedEstimator }
+      pid:        { algorithm: WheelPid }
+      kinematics: { algorithm: kinematics }
+      odom:       { algorithm: WheelOdom }
+      estop:      { ros: estop_in, topics: { stop: /estop } }
+      reset:      { ros: odom_reset_in, service: { name: /reset_odom, timeout: 1s } }
+  control:
+    workers: 1
+    tap_record: true
+    blocks:
+      controller: { subgraph: subgraphs/controller.subgraph.yaml }
+      goal:       { ros: goal_in, topics: { goal: { topic: /goal_pose, stamp: header_or_receive } } }
+  io:
+    workers: 1
+    priority: { nice: 10 }
+    blocks:
+      ros: { ros: odom_out, topics: { odom: /odom } }
+      tf:  { ros: odom_tf }
+edges:
+  - config://bench.yaml      -> motors.params
+  - config://estimator.yaml  -> estimator.params
+  - config://wheel_pid.yaml  -> pid.gains
+  - config://odom.yaml       -> odom.params
+  - robot://diffbot/hardware -> [motors.hw, pid.hw, kinematics.hw, odom.hw]
+  - motors.encoders    -> [estimator.angles, odom.angles]
+  - estimator.speeds   -> pid.speeds
+  - pid.torque         -> motors.torque
+  - kinematics.setpoint -> pid.setpoint
+  - estop.stop         -> pid.estop
+  - reset.call         -> odom.reset
+  # the controller: feedback and goal in, command out
+  - odom.pose          -> controller.pose
+  - goal.goal          -> controller.goal
+  - controller.cmd     -> kinematics.cmd
+  - odom.odom          -> ros.odom
+  - odom.tf            -> tf.base
+groups:
+  wheel_loop: { period: 2ms, blocks: [motors, estimator, pid], rt_priority: 80 }
+taps:
+  - { output: truth.pose, publish: true }
+  - { output: estimator.speeds, record: true }
+  - { output: kinematics.setpoint, record: true }
+  - { output: pid.torque, record: true }
+  - { output: odom.pose, record: true }
+  - { output: controller.cmd, record: true }

@@ -4,4 +4,4 @@
 # (fw/docker/build_base.sh makes fw-humble:<version>), set FW_IMAGE=fw-humble:<version> on the host, then
 # Rebuild Container; devcontainer.json passes it.
 ARG FW_IMAGE
-FROM ${FW_IMAGE:-ghcr.io/peichunhuang-1/fw-humble:0.2.0-rc.2}
+FROM ${FW_IMAGE:-ghcr.io/peichunhuang-1/fw-humble:0.2.0}

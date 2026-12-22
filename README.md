@@ -27,7 +27,7 @@ beside `orb_slam3_fw`, whose pose can be this robot's feedback.
 |---|---|
 | `graphs/drive.graph.yaml` | Teleop: `/cmd_vel` to the wheels |
 | `graphs/diffbot.graph.yaml` | `/goal_pose` through the controller, on wheel odometry |
-| `systems/diffbot_slam.graph.yaml` | The same on ORB-SLAM3's pose: places `pkg://orb_slam3_fw/stereo_inertial_slam.subgraph.yaml`, fed by the world's stereo pair and IMU (blocks only in the world). Needs `orb_slam3_fw` installed, and Isaac Sim (the test world's images cannot be tracked). In `systems/`, not `graphs/`, so that building this package does not need `orb_slam3_fw` |
+| `systems/diffbot_slam.graph.yaml` | The same on ORB-SLAM3's pose: places `pkg://orb_slam3_fw/stereo_inertial_slam.subgraph.yaml`, fed by the world's stereo pair and IMU (blocks only in the world). Needs `orb_slam3_fw` installed (the development container has it, from its release), and Isaac Sim (the test world's images cannot be tracked). In `systems/`, not `graphs/`, so that building this package does not need `orb_slam3_fw` |
 
 The robot is `robots/diffbot/` (its `robot.yaml` and URDF); the graphs name it by a relative path.
 

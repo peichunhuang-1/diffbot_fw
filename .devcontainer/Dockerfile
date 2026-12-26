@@ -4,13 +4,13 @@
 # (fw/docker/build_base.sh makes fw-humble:<version>), set FW_IMAGE=fw-humble:<version> on the host, then
 # Rebuild Container; devcontainer.json passes it.
 ARG FW_IMAGE
-FROM ${FW_IMAGE:-ghcr.io/peichunhuang-1/fw-humble:0.3.0-rc.7}
+FROM ${FW_IMAGE:-ghcr.io/peichunhuang-1/fw-humble:0.3.0}
 
 # orb_slam3_fw, for systems/diffbot_slam.graph.yaml: its release's .deb, so that fw packages lists it from the start.
 # diffbot_fw does not need it to build. A .deb is for one fw minor version: raise this with the fw above. On another fw
 # (FW_IMAGE) that it is not for, it is left out and the build says so; on the fw above it must install.
 ARG FW_IMAGE
-ARG ORB_SLAM3_FW=0.2.0-rc.3
+ARG ORB_SLAM3_FW=0.2.0
 RUN set -e; mkdir /tmp/orb; cd /tmp/orb; \
     url=https://github.com/peichunhuang-1/orb_slam3_fw/releases/download/v$ORB_SLAM3_FW; \
     deb=ros-humble-orb-slam3-fw_${ORB_SLAM3_FW}_$(dpkg --print-architecture).deb; \
